@@ -360,7 +360,7 @@ and 2 at the top, designs 3 and 4 at the bottom).}
 \end{figure}
 
 We chose design 4's three-page structure as the base, because it covers every task and gives each view room, and
-merged in the best parts of the others (Figure~\ref{fig:combined}):
+merged in the best parts of the others (Figures~\ref{fig:combined} and~\ref{fig:combined-design}):
 \begin{itemize}
 \item from design 2: one shared selection state across all pages, the bipartite gene view with node size and a matrix
   fallback, the sign comparison matrix with its columns ordered by how well they separate the rows, and prevalence
@@ -376,6 +376,78 @@ where the matching diseases fall and ranks the candidates. The user ticks severa
 page: the first columns of the comparison matrix show the signs that tell them apart, and the gene names next to each
 row show whether they have different genetic causes. Clicking a gene opens the Gene page with every other disease
 linked to it; clicking any disease returns to its profile.
+
+\begin{figure}[htbp]
+\centering
+\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[font=\sffamily\scriptsize,
+  frame/.style={draw=ink!70, line width=0.6pt, fill=white},
+  blk/.style={draw=ink!35, fill=brandlight, rounded corners=1pt, align=center, inner sep=2pt},
+  flt/.style={draw=ink!35, fill=black!4, rounded corners=1pt, align=left, inner sep=2pt, font=\sffamily\tiny},
+  lnk/.style={-{Stealth[length=6pt]}, accent, line width=1pt},
+  lbl/.style={font=\sffamily\scriptsize, text=accent!80!black}]
+% three pages, 5.4 x 3.8 each
+\foreach \x/\name in {0/Overview, 5.9/Disease, 11.8/Gene} {
+  \begin{scope}[xshift=\x cm]
+    \draw[frame] (0,0) rectangle (5.4,3.8);
+    \fill[brand] (0,3.4) rectangle (5.4,3.8);
+    \node[anchor=west, text=white, font=\sffamily\tiny\bfseries] at (0.08,3.6) {Overview \quad Disease \quad Gene};
+    \fill[white] (3.0,3.5) rectangle (5.3,3.7);
+    \node[anchor=west, text=ink!55, font=\sffamily\tiny] at (3.05,3.6) {search};
+    \node[flt, anchor=north west, minimum width=1.05cm, minimum height=3.2cm, text width=0.85cm] at (0.08,3.32)
+      {\textbf{Filters}\\signs\\min.\ freq.\\level\\onset\\inherit.\\prev.\\data};
+  \end{scope}
+}
+% Overview
+\node[blk, anchor=north west, minimum width=4.1cm, minimum height=0.38cm] at (1.22,3.32) {Summary};
+\node[blk, anchor=north west, minimum width=1.3cm, minimum height=1.55cm] at (1.22,2.86) {Disorders\\per\\specialty};
+\node[blk, anchor=north west, minimum width=1.3cm, minimum height=1.55cm] at (2.62,2.86) {Overlap\\(UpSet)};
+\node[blk, anchor=north west, minimum width=1.3cm, minimum height=1.55cm] at (4.02,2.86) {Prevalence\\100\% bars};
+\node[blk, anchor=north west, minimum width=4.1cm, minimum height=1.1cm] at (1.22,1.22) {Candidate diseases\\ranked by an explained sign score};
+% Disease
+\begin{scope}[xshift=5.9cm]
+  \node[blk, anchor=north west, minimum width=4.1cm, minimum height=1.6cm] at (1.22,3.32)
+    {Profile: genes, specialties,\\prevalence and onset on\\their scales, inheritance,\\signs, provenance};
+  \node[blk, anchor=north west, minimum width=4.1cm, minimum height=1.48cm] at (1.22,1.62) {};
+  \node[font=\sffamily\tiny] at (3.27,1.45) {Sign comparison matrix};
+  \foreach \r in {0,1,2} \foreach \c in {0,...,9} {
+    \pgfmathtruncatemacro{\s}{mod(\r*7+\c*3,5)*22}
+    \filldraw[fill=brand!\s, draw=ink!25] (1.45+\c*0.37,0.3+\r*0.3) rectangle ++(0.26,0.22);
+  }
+\end{scope}
+% Gene
+\begin{scope}[xshift=11.8cm]
+  \node[blk, anchor=north west, minimum width=1.0cm, minimum height=3.2cm] at (1.22,3.32) {};
+  \node[font=\sffamily\tiny] at (1.72,3.17) {Genes};
+  \foreach \i/\w in {0/0.75,1/0.62,2/0.55,3/0.5,4/0.45,5/0.4,6/0.36,7/0.33} \fill[brand!70] (1.32,2.85-\i*0.33) rectangle ++(\w,0.12);
+  \node[blk, anchor=north west, minimum width=3.0cm, minimum height=2.2cm] at (2.32,3.32) {};
+  \node[font=\sffamily\tiny] at (3.82,3.17) {Gene--disease links};
+  \foreach \y in {1.5,1.9,2.3} \foreach \z in {1.3,1.65,2.0,2.35,2.7} \draw[ink!25] (2.85,\y) -- (4.55,\z);
+  \foreach \z in {1.3,1.65,2.0,2.35,2.7} \draw[accent, line width=0.6pt] (2.85,2.75) -- (4.55,\z);
+  \fill[accent] (2.85,2.75) circle (0.08);
+  \foreach \y in {1.5,1.9,2.3} \fill[brand] (2.85,\y) circle (0.05);
+  \foreach \z in {1.3,1.65,2.0,2.35,2.7} \fill[brand] (4.55,\z) circle (0.045);
+  \node[blk, anchor=north west, minimum width=3.0cm, minimum height=0.9cm] at (2.32,1.02) {};
+  \foreach \i/\w in {0/2.1,1/1.4,2/0.8} \fill[brand!70] (2.5,0.75-\i*0.22) rectangle ++(\w,0.12);
+\end{scope}
+% page names
+\node[font=\sffamily\small\bfseries, text=ink] at (2.7,-0.3) {Overview: T1, T4, T6};
+\node[font=\sffamily\small\bfseries, text=ink] at (8.6,-0.3) {Disease: T2, T5};
+\node[font=\sffamily\small\bfseries, text=ink] at (14.5,-0.3) {Gene: T3};
+% links
+\draw[lnk] (4.3,3.9) to[bend left=16] node[lbl, above]{tick candidates, then compare} (8.9,3.9);
+\draw[lnk] (10.2,3.9) to[bend left=16] node[lbl, above]{click a gene symbol} (14.8,3.9);
+\draw[lnk] (14.2,-0.6) to[bend left=10] node[lbl, below]{click a disease} (9.0,-0.6);
+% shared state
+\node[draw=brand, line width=0.8pt, fill=white, rounded corners=2pt, minimum width=17.2cm, minimum height=0.55cm,
+  font=\sffamily\scriptsize] (st) at (8.6,-1.75)
+  {One shared state: filters + selection (specialty, disease, comparison set, gene). Every view reads it and writes to it.};
+\foreach \x in {2.7,8.6,14.5} \draw[brand, dashed, -{Stealth[length=4pt]}] (\x,-1.45) -- (\x,-0.55);
+\end{tikzpicture}}
+\caption{The combined design, drawn for this book from the Step 3 description: three pages that share one filter panel
+and one selection. Orange arrows are the links between pages.}
+\label{fig:combined-design}
+\end{figure}
 
 \subsection{Design alternatives}
 The sketches, and later the user study, gave us more than one option for most views. Table~\ref{tab:alternatives}
@@ -636,7 +708,7 @@ Across participants, per task:
 \quoteline{So the dots are specialties? I'm not sure what one column means.}{P4, task 1}
 \quoteline{It's hard to pick \enquote{frequent} in this box.}{P4}
 \end{quote}
-{\footnotesize Quotes are reconstructed from the note-takers' notes and lightly edited.}
+{\footnotesize Quotes are paraphrased from the note-takers' notes, not verbatim.}
 
 \textbf{What worked.} P1 found the filters easy to use and the Disease and Gene pages clear; P1 had no trouble with the
 comparison or the gene task. P2 answered the Marfan profile in 15 seconds and the FBN1 task in 77 seconds, both rated
@@ -1352,6 +1424,14 @@ No: Marfan syndrome or homocystinuria; ask about amino acid metabolism.};
 illustrative values.}
 \label{fig:future}
 \end{figure}
+
+% =====================================================================
+\section{AI use statement}\label{sec:ai}
+% =====================================================================
+We used Claude Code (Anthropic): Claude Fable 5.2 for the prototype and Claude Opus 5.5 for the final release and this
+book. No agent instruction files (\texttt{CLAUDE.md}, \texttt{AGENTS.md}) were used. The dataset, tasks, sketches,
+combined design and user study sessions are ours. Claude Code wrote the code, captured the screenshots, drew the
+diagrams and drafted this book from our step write-ups and study notes.
 
 \clearpage
 \appendix

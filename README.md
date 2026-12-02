@@ -193,7 +193,7 @@ reduced copy of that data.
 Claude Code (Anthropic) was used to write and revise the code: model Claude Fable 5.2 for the prototype (v0.1,
 v0.1.1) and Claude Opus 5.5 for the final release (v1.0). It also captured the screenshots and drafted the process
 book from the team's sketches, study notes and earlier process book steps. The design decisions, the sketches and
-the user study sessions are the team's own.
+the user study sessions are the team's own. No agent instruction files (`CLAUDE.md`, `AGENTS.md`) were used.
 
 ## License
 
