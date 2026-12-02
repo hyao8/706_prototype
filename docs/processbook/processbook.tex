@@ -30,6 +30,7 @@
 \definecolor{accent}{HTML}{E8590C}
 \definecolor{muted}{HTML}{5B6B86}
 \definecolor{rule}{HTML}{D5DCE8}
+\definecolor{markc}{HTML}{D6246E}  % the badges in the annotated screenshots
 
 \setlist{itemsep=1pt, topsep=3pt}
 \newcolumntype{L}{>{\raggedright\arraybackslash}X}
@@ -43,7 +44,9 @@
 \setcounter{bottomnumber}{2}
 \setcounter{totalnumber}{4}
 
-\newcommand{\mk}[1]{\textbf{(#1)}}       % refers to a numbered or lettered mark in a screenshot
+% a numbered or lettered mark in a screenshot, drawn as the same coloured badge
+\DeclareRobustCommand{\mk}[1]{\tikz[baseline=(c.base)]\node[circle, fill=markc, text=white, inner sep=0pt,
+  minimum size=1.25em, font=\sffamily\bfseries\scriptsize](c){#1};}
 \newcommand{\ui}[1]{\textit{#1}}         % a label in the interface
 \newcommand{\task}[1]{\textbf{#1}}       % a task id (T1..T6)
 \newcommand{\ok}{no problem noted}
