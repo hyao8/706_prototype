@@ -1,8 +1,8 @@
 // Gene page: a gene, every disease linked to it and their specialties (T3).
 import * as d3 from 'd3';
-import { D, LEVEL_SHORT, passesBase } from '../data.js';
-import { state, update, openDisease, openGene, activeFilterCount } from '../state.js';
-import { h, fmt, truncate, withTip, esc, icon, chartWidth, ACCENT, MARK } from '../util.js';
+import { D, LEVEL_SHORT, passesBase, searchGenes } from '../data.js';
+import { state, update, openDisease, openGene, activeFilterCount, requestScroll } from '../state.js';
+import { h, fmt, truncate, withTip, esc, icon, chartWidth, autocomplete, ACCENT, MARK } from '../util.js';
 
 const MAX_COGENES = 14;
 const SIDE_W = 296; // ranked-gene column + gap, see .gene-grid
@@ -30,12 +30,24 @@ export function renderGene(root) {
 
 // ------------------------------------------------------------ ranked genes
 
+/** A search box for genes (symbol or name). In the user study a participant did not find how to search a gene. */
+function geneSearch(placeholder = 'Find any gene, e.g. FBN1') {
+  const input = h('input', { type: 'search', placeholder, 'aria-label': 'Search a gene by symbol or name' });
+  const box = h('div', { class: 'page-search' }, input);
+  autocomplete(input, (q) => searchGenes(q, 8).map((g) => ({
+    label: g.symbol, sub: `${g.name} · ${g.diseases.length} disease${g.diseases.length === 1 ? '' : 's'}`, pick: () => openGene(g.idx),
+  })), { icon: 'search', blur: true });
+  return box;
+}
+
 function topGenesPanel() {
   const top = D.topGenes.slice(0, 40);
   const max = top[0].diseases.length;
   return h('section', { class: 'panel side' },
-    h('h2', {}, icon('gene', 17), 'Most-linked genes'),
-    h('p', { class: 'sub' }, `The 40 genes linked to the most diseases, of ${fmt(D.genes.length)} genes. Click one, or search any gene at the top.`),
+    h('h2', {}, icon('gene', 18), 'Genes'),
+    geneSearch(),
+    h('h3', { class: 'side-title' }, 'Most-linked genes'),
+    h('p', { class: 'sub' }, `The 40 genes linked to the most diseases, of ${fmt(D.genes.length)} genes.`),
     h('div', { class: 'rank-list' }, top.map((g) => h('button', {
       class: `rank-row${g.idx === state.gene ? ' selected' : ''}`, title: `${g.name} — ${g.diseases.length} diseases`, onclick: () => openGene(g.idx),
     },
@@ -50,8 +62,9 @@ function genePanels() {
   if (state.gene === null) {
     return [h('section', { class: 'panel empty-state' },
       h('div', { class: 'empty-icon' }, icon('gene', 28)),
-      h('h2', {}, 'No gene selected'),
-      h('p', {}, 'Pick a gene from the ranked list, search a gene symbol at the top, or click a gene symbol anywhere in the app.'),
+      h('h2', {}, 'Which gene?'),
+      h('p', {}, 'Search a gene below, pick one from the ranked list, or click a gene symbol anywhere in the app.'),
+      geneSearch('Search a gene by symbol or name, e.g. FBN1'),
       h('div', { class: 'examples' }, h('span', { class: 'k' }, 'Examples'), EXAMPLES.map((symbol) => {
         const g = D.geneBySymbol.get(symbol);
         return g === undefined ? null : h('button', { class: 'btn gene', onclick: () => openGene(g) }, symbol);
@@ -108,7 +121,10 @@ function genePanels() {
         seg,
         h('button', {
           class: 'btn primary', title: 'Open these diseases in the sign comparison matrix',
-          onclick: () => update({ page: 'disease', focus: ordered[0].idx, compare: ordered.slice(1, 12).map((d) => d.idx) }),
+          onclick: () => {
+            if (diseases.length > 1) requestScroll('sec-compare');
+            update({ page: 'disease', focus: ordered[0].idx, compare: ordered.slice(1, 12).map((d) => d.idx) });
+          },
         }, diseases.length > 1 ? 'Compare their signs' : 'Open disease', icon('arrow', 15)))),
     legend);
 
@@ -274,13 +290,16 @@ function contextPanel(gene, diseases) {
   const max = diseases.length;
   return h('section', { class: 'panel' },
     h('h2', {}, icon('layers', 17), `Where ${gene.symbol}'s diseases fall`, h('span', { class: 'count' }, `${byPref.length} main specialt${byPref.length === 1 ? 'y' : 'ies'}`)),
-    h('p', { class: 'sub' }, 'How many of the linked diseases each specialty covers. Click a row to select the specialty on the Overview page.'),
+    h('p', { class: 'sub' }, 'How many of the linked diseases each specialty covers. Click a row to see the specialty on the Overview page.'),
     h('div', { class: 'legend' },
       h('span', { class: 'legend-item' }, h('i', { class: 'box', style: `background:${MARK}` }), 'Main specialty of the disease'),
       h('span', { class: 'legend-item' }, h('i', { class: 'box light' }), 'Disease also belongs to it')),
     h('div', { class: 'rank-list wide' }, rows.map(([s, n]) => h('button', {
-      class: 'rank-row', title: `${D.specialties[s].label} — select it on the Overview page`,
-      onclick: () => update({ page: 'overview', specialties: [s], specMode: 'any', countBy: 'all' }),
+      class: 'rank-row', title: `${D.specialties[s].label} — open it on the Overview page`,
+      onclick: () => {
+        requestScroll('spec-card');
+        update({ page: 'overview', specialties: [s], specMode: 'any', countBy: 'all' });
+      },
     },
     h('span', { class: 'rank-name' }, D.specialties[s].label),
     h('span', { class: 'rank-bar' }, h('i', { class: 'light', style: `width:${(n / max) * 100}%` }), h('i', { style: `width:${((prefCount.get(s) || 0) / max) * 100}%` })),

@@ -1,6 +1,6 @@
-# Study plan (Step 4), draft
+# Study plan (Step 4)
 
-Task-based think-aloud study of prototype v0.1 with at least three classmates from other teams.
+Task-based think-aloud study of prototype v0.1.1 (the version tagged for the study) with at least three classmates from other teams.
 One team member moderates, another takes notes. No audio or video is recorded.
 
 **Session length:** about 25 minutes.

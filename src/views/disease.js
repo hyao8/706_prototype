@@ -1,20 +1,32 @@
 // Disease page: one disease's profile (T2) and the sign comparison matrix (T5).
 import * as d3 from 'd3';
-import { D, FREQ_SHORT, FREQ_RANGE, FREQ_WEIGHT, PREV_SHORT, LEVEL_SHORT, prevLabel, searchDiseases, similarBySigns, sharingGenes } from '../data.js';
-import { state, update, openDisease, openGene } from '../state.js';
-import { h, fmt, truncate, withTip, esc, autocomplete, icon, chartWidth, FREQ_COLOR, prevColor, ACCENT, MARK } from '../util.js';
+import { D, FREQ_SHORT, FREQ_RANGE, FREQ_WEIGHT, PREV_SHORT, PREV_LONG, LEVEL_SHORT, prevLabel, searchDiseases, similarBySigns, sharingGenes } from '../data.js';
+import { state, update, openDisease, openGene, requestScroll } from '../state.js';
+import { h, fmt, truncate, withTip, esc, autocomplete, icon, chartWidth, scrollToId, FREQ_COLOR, prevColor, ACCENT, MARK } from '../util.js';
 
 let showAllColumns = false;
 const CELL = 20;
 const LABEL_W = 310;
 const EXAMPLES = ['Marfan syndrome', 'Loeys-Dietz syndrome', 'Cystic fibrosis', 'Huntington disease'];
+const PREV_HELP = 'Orphanet sorts prevalence estimates into six classes, from fewer than 1 in 1,000,000 people to more than 1 in 1,000. One class is shown per disease: point prevalence first, then prevalence at birth, then lifetime prevalence; worldwide before Europe before other regions; validated records first.';
+
+/** A search box for diseases, for pages and places where people look for one. */
+export function diseaseSearch(placeholder = 'Search a disease by name, synonym or ORPHAcode…') {
+  const input = h('input', { type: 'search', placeholder, 'aria-label': 'Search a disease' });
+  const box = h('div', { class: 'page-search' }, input);
+  autocomplete(input, (q) => searchDiseases(q, 8).map((x) => ({
+    label: x.name, sub: `ORPHA:${x.code} · ${LEVEL_SHORT[x.level]} · ${x.signs.size} signs`, pick: () => openDisease(x.idx),
+  })), { icon: 'search', blur: true });
+  return box;
+}
 
 export function renderDisease(root) {
   if (state.focus === null) {
     root.append(h('section', { class: 'panel empty-state' },
       h('div', { class: 'empty-icon' }, icon('disease', 28)),
-      h('h2', {}, 'No disease selected'),
-      h('p', {}, 'Search for a disease in the box at the top, or click a disease name on the Overview or Gene page.'),
+      h('h2', {}, 'Which disease?'),
+      h('p', {}, 'Search a disease below or in the box at the top, or click a disease name on the Overview or Gene page.'),
+      diseaseSearch(),
       h('div', { class: 'examples' }, h('span', { class: 'k' }, 'Examples'), EXAMPLES.map((name) => {
         const d = D.diseases.find((x) => x.name === name);
         return d ? h('button', { class: 'btn', onclick: () => openDisease(d.idx) }, name) : null;
@@ -39,7 +51,10 @@ function profilePanel(d) {
         h('h1', {}, d.name),
         h('p', { class: 'sub' },
           h('a', { class: 'ext', href: `https://www.orpha.net/en/disease/detail/${d.code}`, target: '_blank', rel: 'noopener', title: 'Open this disease on orpha.net' }, `ORPHA:${d.code}`, icon('external', 12)),
-          d.syn.length ? h('span', { title: d.syn.join('; ') }, `Also known as: ${truncate(d.syn.slice(0, 3).join('; '), 90)}`) : null)),
+          d.syn.length ? h('span', { title: d.syn.join('; ') }, `Also known as: ${truncate(d.syn.slice(0, 3).join('; '), 90)}`) : null,
+          // the comparison sits below the profile; say so, and offer the jump
+          state.compare.length ? h('button', { class: 'jump', onclick: () => scrollToId('sec-compare', { smooth: true }) },
+            `Sign comparison of ${state.compare.length + 1} diseases`, icon('down', 13)) : null)),
       h('div', { class: 'coverage', title: 'Which kinds of data Orphadata holds for this disease' },
         h('span', { class: 'k' }, 'Data available'),
         coverage.map(([label, ok]) => h('span', { class: ok ? 'cov yes' : 'cov no' }, icon(ok ? 'check' : 'x', 12), label)))),
@@ -57,7 +72,7 @@ function profilePanel(d) {
     h('div', { class: 'chips' },
       d.pref >= 0 ? specChip(d.pref, true) : h('span', { class: 'muted' }, 'no main specialty'),
       others.map((s) => specChip(s, false))),
-    h('p', { class: 'hint' }, 'Bold = main (preferential) specialty. The others are additional classifications. Click one to select it on the Overview.')));
+    h('p', { class: 'hint' }, 'Bold = main (preferential) specialty. The others are additional classifications. Click one to see it on the Overview.')));
 
   // genes
   col1.append(block('gene', `Genes (${d.gs.length})`, d.links.length
@@ -74,9 +89,11 @@ function profilePanel(d) {
     : h('p', { class: 'muted' }, d.level === 1 ? 'No gene association recorded for this disorder. Its subtypes may carry them.' : 'No gene association recorded.')));
 
   // prevalence on its ordinal scale
-  const prevNote = d.pc >= 0 ? `Based on: ${d.pb}` : d.pc === -1 ? 'Records exist, but none gives a prevalence class. Shown as unknown, not as zero.' : 'No epidemiology record in Orphadata.';
-  col2.append(block('people', 'Prevalence',
-    scale('prev', PREV_SHORT.map((l) => l.replace(' / ', '/')), (i) => i === d.pc, (i) => prevColor(i), 'rarer', 'more common'),
+  const prevNote = d.pc >= 0
+    ? [h('b', {}, `${PREV_LONG[d.pc]} people`), ` have the disease. Based on: ${d.pb.toLowerCase()}.`]
+    : d.pc === -1 ? 'Records exist, but none gives a prevalence class. Shown as unknown, not as zero.' : 'No epidemiology record in Orphadata.';
+  col2.append(block('people', 'Prevalence (people affected)',
+    scale('prev', PREV_SHORT.map((l) => l.replace(' in ', '/')), (i) => i === d.pc, (i) => prevColor(i), 'rarer', 'more common'),
     h('p', { class: 'hint' }, prevNote),
     d.prev.length ? h('details', {}, h('summary', {}, `${d.prev.length} source record${d.prev.length > 1 ? 's' : ''} (provenance)`),
       h('table', { class: 'mini' },
@@ -113,15 +130,18 @@ function profilePanel(d) {
 
 /** The answers people look for first, as one plain row of label / value pairs. */
 function keyFacts(d) {
-  const fact = (label, value, sub, swatch) => h('div', { class: 'fact' },
-    h('div', { class: 'stat-label' }, label),
+  const fact = (label, value, sub, swatch, help) => h('div', { class: 'fact' },
+    h('div', { class: 'stat-label', title: help || '' }, label, help ? h('span', { class: 'help-dot', 'aria-hidden': 'true' }, '?') : null),
     h('div', { class: 'fact-value', title: typeof value === 'string' ? value : '' }, swatch ? h('i', { class: 'swatch', style: `background:${swatch}` }) : null, value),
     h('div', { class: 'stat-sub', title: sub }, sub));
   const names = (list, vocab, max) => (list.length > max ? `${list.length} categories` : list.map((i) => vocab[i]).join(', '));
   const frequent = [...d.signs.values()].filter((f) => f >= 4).length;
   const symbols = d.gs.slice(0, 3).map((g) => D.genes[g].symbol).join(', ');
+  // the class in words ("1–5 in 10,000"), which participants found clearer than "1–5 / 10k"
+  const prevValue = d.pc >= 0 ? PREV_LONG[d.pc] : prevLabel(d.pc);
+  const prevSub = d.pc >= 0 ? `people · ${d.pb.toLowerCase()}` : d.pc === -1 ? 'records exist, none gives a class' : 'no epidemiology record';
   return h('div', { class: 'facts' },
-    fact('Prevalence class',prevLabel(d.pc), d.pc >= 0 ? d.pb : d.pc === -1 ? 'records exist, none gives a class' : 'no epidemiology record', prevColor(d.pc)),
+    fact('Prevalence class', prevValue, prevSub, prevColor(d.pc), PREV_HELP),
     fact('Age of onset',d.onset.length ? names(d.onset, D.vocab.onset, 2) : 'No data', d.onset.length > 2 ? d.onset.map((i) => D.vocab.onset[i]).join(', ') : d.onset.length ? 'typical age at first signs' : 'not recorded'),
     fact('Inheritance',d.inh.length ? names(d.inh, D.vocab.inheritance, 1) : 'No data', d.inh.length > 1 ? d.inh.map((i) => D.vocab.inheritance[i]).join(', ') : d.inh.length ? 'mode of inheritance' : 'not recorded'),
     fact('Genes', fmt(d.gs.length), d.gs.length ? `${symbols}${d.gs.length > 3 ? ` +${d.gs.length - 3}` : ''}` : d.level === 1 ? 'none recorded; see subtypes' : 'none recorded'),
@@ -134,8 +154,11 @@ function block(iconName, title, ...children) {
 
 function specChip(s, main) {
   return h('button', {
-    class: `chip plain click${main ? ' main' : ''}`, title: 'Select this specialty on the Overview page',
-    onclick: () => update({ page: 'overview', specialties: [s], specMode: 'any', countBy: main ? 'pref' : 'all' }),
+    class: `chip plain click${main ? ' main' : ''}`, title: 'Open this specialty on the Overview page',
+    onclick: () => {
+      requestScroll('spec-card');
+      update({ page: 'overview', specialties: [s], specMode: 'any', countBy: main ? 'pref' : 'all' });
+    },
   }, D.specialties[s].label);
 }
 
@@ -197,10 +220,10 @@ function matrixPanel(focus) {
     h('span', { class: 'legend-item' }, h('i', { class: 'box x' }, '×'), 'Excluded'),
     h('span', { class: 'legend-item' }, h('i', { class: 'box none' }), 'Not annotated'));
 
-  const panel = h('section', { class: 'panel' },
+  const panel = h('section', { class: 'panel', id: 'sec-compare' },
     h('div', { class: 'panel-head' },
       h('div', {},
-        h('h2', {}, icon('compare', 17), 'Sign comparison matrix', h('span', { class: 'count' }, `${rows.length} disease${rows.length > 1 ? 's' : ''} × ${cols.length}${cols.length < totalCols ? ` of ${totalCols}` : ''} signs`)),
+        h('h2', {}, icon('compare', 18), 'Sign comparison matrix', h('span', { class: 'count' }, `${rows.length} disease${rows.length > 1 ? 's' : ''} × ${cols.length}${cols.length < totalCols ? ` of ${totalCols}` : ''} signs`)),
         h('p', { class: 'sub' }, comparing
           ? 'Rows are diseases, columns are clinical signs. Columns are ordered so that the signs that best tell the diseases apart come first.'
           : 'Add diseases to compare their signs side by side. Columns will then be ordered by how well they tell the diseases apart.')),

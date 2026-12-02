@@ -61,6 +61,19 @@ export function activeFilterCount() {
   );
 }
 
+// --- where the next render should scroll to (an element id), instead of the top ---
+let pendingScroll = null;
+
+export function requestScroll(id) {
+  pendingScroll = id;
+}
+
+export function takeScroll() {
+  const id = pendingScroll;
+  pendingScroll = null;
+  return id;
+}
+
 // --- navigation helpers used by several views ---
 export function openDisease(idx) {
   update((s) => ({ page: 'disease', focus: idx, compare: s.compare.filter((c) => c !== idx) }));

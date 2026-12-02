@@ -19,21 +19,30 @@ export function buildFilters(root) {
   root.append(h('div', { class: 'filters-head' }, icon('filter', 16), h('h2', {}, 'Filters'), refs.count, h('span', { class: 'spacer' }), refs.reset));
 
   // ---- clinical signs ----
-  const signInput = h('input', { type: 'search', placeholder: 'Add a clinical sign…', 'aria-label': 'Add a clinical sign (HPO term)' });
+  const signInput = h('input', { type: 'search', id: 'sign-search', placeholder: 'e.g. ectopia lentis','aria-label': 'Search a clinical sign (HPO term) to add' });
   refs.signChips = h('div', { class: 'chips' });
-  refs.minFreqSwatch = h('i', { class: 'swatch' });
-  refs.minFreq = h('select', {
-    'aria-label': 'Minimum frequency',
-    onchange: (e) => update({ minFreq: Number(e.target.value) }),
-  }, [1, 2, 3, 4, 5].map((f) => h('option', { value: f }, `${FREQ_SHORT[f]} or more (≥ ${FREQ_RANGE[f].split('–')[0].replace('%', '')}%)`)));
+  // the minimum frequency is a visible list, not a dropdown: in the user study
+  // three of four participants could not find or set it in the dropdown
+  refs.freq = [1, 2, 3, 4, 5].map((f) => {
+    const input = h('input', { type: 'radio', name: 'minfreq', value: f, onchange: () => update({ minFreq: f }) });
+    const row = h('label', { class: 'freq-row', title: `${FREQ_SHORT[f]}: ${FREQ_RANGE[f]} of patients` },
+      input,
+      h('i', { class: 'swatch', style: `background:${FREQ_COLOR[f]}` }),
+      h('span', { class: 'freq-name' }, FREQ_SHORT[f]),
+      h('span', { class: 'freq-pct' }, f === 5 ? '100%' : `≥ ${FREQ_RANGE[f].split('–')[0].replace('%', '')}%`));
+    return { f, input, row };
+  });
 
   root.append(
     h('section', { class: 'fcard' },
       h('h3', {}, 'Clinical signs'),
       h('p', { class: 'hint' }, 'Find diseases by the signs a patient shows. A disease matches if it has at least one of the signs at the minimum frequency.'),
-      signInput,
+      h('label', { class: 'field-label', for: 'sign-search' }, 'Search clinical signs (HPO terms)'),
+      h('div', { class: 'sign-search' }, signInput),
       refs.signChips,
-      h('label', { class: 'field' }, 'Minimum frequency', h('span', { class: 'select-wrap' }, refs.minFreqSwatch, refs.minFreq)),
+      h('div', { class: 'field-label' }, 'Minimum frequency'),
+      h('p', { class: 'hint tight' }, 'Count a sign only if the disease shows it at least this often.'),
+      h('div', { class: 'freq-list', role: 'radiogroup', 'aria-label': 'Minimum frequency' }, refs.freq.map((x) => x.row)),
       h('button', {
         class: 'example',
         onclick: () => update({ signs: EXAMPLE.map((t) => D.signByTerm.get(t)).filter((x) => x !== undefined), page: 'overview' }),
@@ -43,8 +52,8 @@ export function buildFilters(root) {
   autocomplete(signInput, (q) =>
     searchSigns(q)
       .filter((s) => !state.signs.includes(s.idx))
-      .map((s) => ({ label: s.term, sub: `${fmt(s.n)} diseases`, pick: () => update((st) => ({ signs: [...st.signs, s.idx] })) })),
-  { icon: 'plus' });
+      .map((s) => ({ label: s.term, sub: `${s.id} · ${fmt(s.n)} diseases`, pick: () => update((st) => ({ signs: [...st.signs, s.idx] })) })),
+  { icon: 'search' });
 
   // ---- checkbox groups ----
   const group = (title, key, options, open = false) => {
@@ -101,8 +110,10 @@ export function syncFilters() {
         h('button', { class: 'chip-x', title: 'Remove', 'aria-label': `Remove ${D.signs[s].term}`, onclick: () => update((st) => ({ signs: st.signs.filter((x) => x !== s) })) }, icon('x', 12))),
     );
   });
-  refs.minFreq.value = state.minFreq;
-  refs.minFreqSwatch.style.background = FREQ_COLOR[state.minFreq];
+  for (const { f, input, row } of refs.freq) {
+    input.checked = f === state.minFreq;
+    row.classList.toggle('on', f === state.minFreq);
+  }
 
   for (const c of refs.checks) {
     c.input.checked = c.need ? state.need[c.need] : state[c.key].includes(c.value);

@@ -8,7 +8,9 @@ export let D = null;
 export const FREQ_WEIGHT = [0, 0.025, 0.17, 0.55, 0.9, 1];
 export const FREQ_SHORT = ['Excluded', 'Very rare', 'Occasional', 'Frequent', 'Very frequent', 'Obligate'];
 export const FREQ_RANGE = ['0%', '1–4%', '5–29%', '30–79%', '80–99%', '100%'];
-export const PREV_SHORT = ['<1 / 1M', '1–9 / 1M', '1–9 / 100k', '1–5 / 10k', '6–9 / 10k', '>1 / 1k'];
+// Prevalence classes, rarest first. "in" reads as "people in": 1–5 in 10k.
+export const PREV_SHORT = ['<1 in 1M', '1–9 in 1M', '1–9 in 100k', '1–5 in 10k', '6–9 in 10k', '>1 in 1k'];
+export const PREV_LONG = ['Fewer than 1 in 1,000,000', '1–9 in 1,000,000', '1–9 in 100,000', '1–5 in 10,000', '6–9 in 10,000', 'More than 1 in 1,000'];
 export const LEVEL_SHORT = ['Group', 'Disorder', 'Subtype'];
 
 /** Label for a representative prevalence class, including the two "missing" states. */

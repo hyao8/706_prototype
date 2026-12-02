@@ -1,6 +1,6 @@
 {
   "name": "orphadata-explorer",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "description": "Interactive explorer for the Orphadata rare-disease knowledge base (BMI 706 project, Group 7)",
   "private": true,
   "type": "module",

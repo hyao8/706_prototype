@@ -4,15 +4,15 @@
 import '@fontsource-variable/inter';
 import './style.css';
 import { loadData, D, searchDiseases, searchGenes, searchSigns, LEVEL_SHORT, FREQ_SHORT, getMatching } from './data.js';
-import { state, update, subscribe, openDisease, openGene } from './state.js';
+import { state, update, subscribe, openDisease, openGene, requestScroll, takeScroll } from './state.js';
 import { encodeState, decodeState } from './url.js';
-import { h, autocomplete, fmt, hideTip, icon, logo, FREQ_COLOR, PREV_COLOR, PREV_UNKNOWN, PREV_NONE, ACCENT } from './util.js';
+import { h, autocomplete, fmt, hideTip, icon, logo, scrollToId, FREQ_COLOR, PREV_COLOR, PREV_UNKNOWN, PREV_NONE, ACCENT } from './util.js';
 import { buildFilters, syncFilters } from './filters.js';
 import { renderOverview } from './views/overview.js';
 import { renderDisease } from './views/disease.js';
 import { renderGene } from './views/gene.js';
 
-const VERSION = 'v0.1';
+const VERSION = 'v1.0';
 const REPO = 'https://github.com/hyao8/706_prototype';
 
 const PAGES = [
@@ -26,9 +26,9 @@ let refs = {};
 
 function buildShell() {
   app.innerHTML = '';
-  const search = h('input', { type: 'search', placeholder: 'Search a disease, gene or clinical sign…', 'aria-label': 'Search' });
+  const search = h('input', { type: 'search', placeholder: 'Search diseases, genes or clinical signs…', 'aria-label': 'Search diseases, genes or clinical signs' });
   refs.search = search;
-  refs.tabs = PAGES.map((p) => h('button', { class: 'tab', onclick: () => update({ page: p.id }) }, icon(p.icon, 16), p.label));
+  refs.tabs = PAGES.map((p) => h('button', { class: 'tab', onclick: () => update({ page: p.id }) }, icon(p.icon, 18), p.label));
   refs.filters = h('aside', { class: 'filters', 'aria-label': 'Filters' });
   refs.active = h('div', { class: 'active-bar' });
   refs.page = h('div', { class: 'page' });
@@ -47,7 +47,7 @@ function buildShell() {
     h('div', { class: 'body' }, refs.filters, h('main', {}, refs.active, refs.page)),
     h('footer', {},
       h('span', {}, D.meta.attribution),
-      h('span', {}, `Prototype ${VERSION} · BMI 706, Group 7 · `, h('a', { href: REPO, target: '_blank', rel: 'noopener' }, 'Source on GitHub'))),
+      h('span', {}, `Release ${VERSION} · BMI 706, Group 7 · `, h('a', { href: REPO, target: '_blank', rel: 'noopener' }, 'Source on GitHub'))),
     refs.guide,
   );
 
@@ -82,6 +82,24 @@ function buildGuide() {
   const swatches = (colors) => h('span', { class: 'ramp' }, colors.map((col) => h('i', { style: `background:${col}` })));
   const marfan = D.diseaseByCode.get(558);
   const fbn1 = D.geneBySymbol.get('FBN1');
+  // Questions mapped to the view that answers them. In the user study, one
+  // participant looked for prevalence by specialty on the Disease page.
+  const toSection = (id) => () => {
+    requestScroll(id);
+    update({ page: 'overview' });
+  };
+  const WHERE = [
+    ['How many disorders each specialty covers', 'Overview › Specialties and their prevalence', toSection('sec-specialties')],
+    ['Which specialties overlap, and by how much', 'Overview › Which specialties overlap?', toSection('sec-overlaps')],
+    ['How common the diseases of a specialty are', 'Overview › prevalence bars and the Missing column', toSection('sec-specialties')],
+    ['Which diseases match a patient’s signs', 'Filter panel › Clinical signs, then the candidate list', () => {
+      update({ page: 'overview' });
+      document.getElementById('sign-search')?.focus();
+    }],
+    ['Everything about one disease', 'Search box at the top › Disease page', () => refs.search.focus()],
+    ['Which signs tell related diseases apart', 'Tick diseases in the list › Compare', toSection('sec-candidates')],
+    ['The diseases and specialties of one gene', 'Search box at the top › Gene page', () => refs.search.focus()],
+  ];
 
   // the body fills the dialog, so that a click on the dialog itself is a click on the backdrop
   dialog.append(h('div', { class: 'guide-body' },
@@ -94,13 +112,18 @@ function buildGuide() {
       page('overview', 'Overview', 'How many disorders each specialty covers, how specialties overlap, how common the diseases are, and a list of diseases you can rank by clinical signs.', 'Open the overview', () => update({ page: 'overview' })),
       page('disease', 'Disease', 'One disease at a glance: genes, signs, prevalence, age of onset and inheritance. Add more diseases to compare their signs side by side.', 'See Marfan syndrome', () => (marfan === undefined ? update({ page: 'disease' }) : openDisease(marfan))),
       page('gene', 'Gene', 'Every disease linked to a gene, the other genes that share those diseases, and the specialties they fall in.', 'See the gene FBN1', () => (fbn1 === undefined ? update({ page: 'gene' }) : openGene(fbn1)))),
+    h('div', { class: 'guide-where' },
+      h('h3', {}, 'Where to find…'),
+      h('table', { class: 'mini where' }, h('tbody', {}, WHERE.map(([question, place, action]) => h('tr', {},
+        h('td', {}, question),
+        h('td', {}, h('button', { class: 'link', onclick: go(action) }, place, icon('arrow', 12)))))))),
     h('div', { class: 'guide-cols' },
       h('div', {},
         h('h3', {}, 'Everything is linked'),
         h('ul', {},
           h('li', {}, h('b', {}, 'Filters'), ' on the left apply to every page.'),
-          h('li', {}, 'Click a ', h('b', {}, 'specialty row'), ' or a column of overlap dots to scope the disease list.'),
-          h('li', {}, h('b', {}, 'Tick diseases'), ' in the list to compare their signs.'),
+          h('li', {}, 'Click a ', h('b', {}, 'specialty row'), ' for its details, or an ', h('b', {}, 'overlap row'), ' for one combination; the disease list follows.'),
+          h('li', {}, h('b', {}, 'Tick diseases'), ' in the list, then ', h('b', {}, 'Compare'), ' to see their signs side by side.'),
           h('li', {}, 'Click any ', h('b', {}, 'gene symbol'), ' or ', h('b', {}, 'disease name'), ' to open it.'),
           h('li', {}, 'The ', h('b', {}, 'Selection'), ' bar shows what is selected; × clears it. The browser’s Back button works, and the address can be shared.'))),
       h('div', {},
@@ -200,13 +223,15 @@ function render() {
   refs.page.classList.remove('enter');
   PAGES.find((p) => p.id === state.page).render(refs.page);
   if (newView) {
-    // a new page, disease or gene: start at the top and fade the panels in
+    // a new page, disease or gene: fade the panels in
     void refs.page.offsetWidth;
     refs.page.classList.add('enter');
-    window.scrollTo(0, 0);
-  } else {
-    window.scrollTo(0, scroll);
   }
+  // an action can ask for a section (the comparison matrix, a specialty's
+  // details); otherwise a new view starts at the top and a redraw keeps its place
+  const target = takeScroll();
+  if (target && scrollToId(target, { block: target === 'spec-card' ? 'center' : 'start' })) return;
+  window.scrollTo(0, newView ? 0 : scroll);
 }
 
 loadData()

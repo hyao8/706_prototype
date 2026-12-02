@@ -51,6 +51,8 @@ const ICONS = {
   link: '<circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="m8.2 10.9 7.6-3.8M8.2 13.1l7.6 3.8"/>',
   plus: '<path d="M12 5v14M5 12h14"/>',
   database: '<ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v6c0 1.7 3.6 3 8 3s8-1.3 8-3V6"/><path d="M4 12v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/>',
+  down: '<path d="M12 5v14M6 13l6 6 6-6"/>',
+  overlap: '<circle cx="9" cy="12" r="6"/><circle cx="15" cy="12" r="6"/>',
 };
 
 export function icon(name, size = 16) {
@@ -71,6 +73,15 @@ export function logo(size = 28) {
 }
 
 // ------------------------------------------------------------ chart shapes
+
+/** Scroll an element into view (below the sticky header and selection bar). Returns false if it is not on the page. */
+export function scrollToId(id, { smooth = false, block = 'start' } = {}) {
+  const el = document.getElementById(id);
+  if (!el) return false;
+  const motion = smooth && !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  el.scrollIntoView({ behavior: motion ? 'smooth' : 'auto', block });
+  return true;
+}
 
 /** Width available to a chart inside a full-width panel (main and panel padding removed). */
 export function chartWidth(min = 880) {
