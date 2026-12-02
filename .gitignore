@@ -5,3 +5,6 @@ __pycache__/
 # Raw Orphadata XML (about 200 MB); fetch it with scripts/download_data.py
 data/raw/
 .claude/
+# Study notes and the separate process book steps (kept local, not published)
+docs/user study notes.docx
+docs/processbook-step*.pdf
