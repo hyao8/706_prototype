@@ -350,12 +350,19 @@ be kept in sync.\\
 \subsection{Combined sketch and chosen design}
 \begin{figure}[htbp]
 \centering
-\includegraphics[height=180pt]{figures/sketch-junhan.png}\hfill
-\includegraphics[height=180pt]{figures/sketch-haozhe.jpg}\\[8pt]
-\includegraphics[height=141pt]{figures/sketch-haolin.jpg}\hfill
-\includegraphics[height=141pt]{figures/sketch-jerry.png}
-\caption{Combined sketch: the four individual sketches side by side, as we reviewed them in the critique (designs 1
-and 2 at the top, designs 3 and 4 at the bottom).}
+\begin{subfigure}[t]{\linewidth}\centering
+  \includegraphics[width=0.78\linewidth]{figures/sketch-combined-overview.jpg}
+  \caption{Overview: a filter panel on the left (clinical signs with frequency, classification level, age of onset);
+  disorders per specialty, prevalence classes as 100\% stacked bars, specialty overlap as an UpSet plot, and a disease
+  list with specialty, genes, prevalence and signs.}
+\end{subfigure}\\[10pt]
+\begin{subfigure}[t]{\linewidth}\centering
+  \includegraphics[width=0.92\linewidth]{figures/sketch-combined-pages.jpg}
+  \caption{Disease page (left): the profile (prevalence, age, genes, signs) above a sign comparison matrix. Gene page
+  (right): bars of genes and the gene--disease links.}
+\end{subfigure}
+\caption{Combined sketch from the critique: three pages (Overview, Disease, Gene) that share one header, search box
+and filter panel.}
 \label{fig:combined}
 \end{figure}
 
@@ -444,7 +451,7 @@ linked to it; clicking any disease returns to its profile.
   {One shared state: filters + selection (specialty, disease, comparison set, gene). Every view reads it and writes to it.};
 \foreach \x in {2.7,8.6,14.5} \draw[brand, dashed, -{Stealth[length=4pt]}] (\x,-1.45) -- (\x,-0.55);
 \end{tikzpicture}}
-\caption{The combined design, drawn for this book from the Step 3 description: three pages that share one filter panel
+\caption{The combined design, drawn for this book from the Step 3 description and Figure~\ref{fig:combined}: three pages that share one filter panel
 and one selection. Orange arrows are the links between pages.}
 \label{fig:combined-design}
 \end{figure}
