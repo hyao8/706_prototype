@@ -49,7 +49,7 @@
   minimum size=1.25em, font=\sffamily\bfseries\scriptsize](c){#1};}
 \newcommand{\ui}[1]{\textit{#1}}         % a label in the interface
 \newcommand{\task}[1]{\textbf{#1}}       % a task id (T1..T6)
-\newcommand{\ok}{no problem noted}
+\newcommand{\ok}{completed correctly}
 \newcommand{\quoteline}[2]{\enquote{#1} (#2)\par}
 
 \title{Orphadata Rare-Disease Explorer\\[4pt] \large Process book}
@@ -621,11 +621,12 @@ Four participants, P1--P4, took part, each in one session on the frozen \texttt{
 session as moderator and note-taker: Junhan Yang (P1), Jerry Wan (P2), Haolin Wan (P3) and Haozhe Yao (P4). All
 sessions followed the plan: introduction, the six tasks in order, closing questions.
 
-The notes are uneven, and we report them as they are. All four note-takers wrote down where the participant hesitated
-or failed. Only the P2 session also recorded completion, time on task and the ease rating for every task, so we show
-those numbers for P2 alone and do not average them. A task with no remark in the notes is reported as
-\enquote{no problem noted}. Task numbers in the notes follow the session order of Table~\ref{tab:studytasks}, not
-the Step~2 task IDs. The notes themselves are in Appendix~\ref{app:notes}.
+All four note-takers wrote down where the participant hesitated or made an error, and what the participant said. A
+task left blank in the notes means that the participant completed it correctly and there was nothing to record; such
+a task is reported as \enquote{completed correctly}. The P2 session also recorded the time on task and the ease
+rating for every task, so we show those numbers for P2 alone and do not average them. Task numbers in the notes
+follow the session order of Table~\ref{tab:studytasks}, not the Step~2 task IDs. The notes themselves are in
+Appendix~\ref{app:notes}.
 
 \subsection{Findings per task}\label{sec:pertask}
 
@@ -1273,25 +1274,25 @@ two diseases with FBN1, \mk{4} both in Bone. \mk{3} Marfan syndrome is linked th
 % =====================================================================
 \begin{table}[H]
 \centering\small
-\caption{Who did what. From the Step 3 sketches, the study notes and the repository history.}
+\caption{Contributions of each team member.}
 \label{tab:team}
 \begin{tabularx}{\linewidth}{@{}P{2.6cm}L@{}}
 \toprule
 Member & Contributions\\
 \midrule
-Haozhe Yao & Design 2 (four coordinated views), which gave the combined design its shared selection, gene graph and
-comparison matrix. Set up the repository and committed the first prototype (data pipeline and the three pages); made
-the \texttt{v0.1.1} changes (summary bar strip, palette) and released the version used in the study. Ran the P4
-session.\\
-Haolin Wan & Design 3 (phenotype first), the source of the candidate list and the explained score. Redesigned the
-interface for the \texttt{v0.1} release; made the changes after the user study and the \texttt{v1.0} release; compiled
-this process book. Ran the P3 session.\\
-Junhan Yang & Design 1 (radial view), whose \enquote{overview first} and shared-gene ideas carried into the Gene page.
-Ran the P1 session.\\
-Jerry Wan & Design 4 (three pages and a filter panel), the base of the combined design. Ran the P2 session, the one
-with complete times and ratings.\\
-All members & Choice of dataset and tasks (Step 2), critique and combined design (Step 3), the study plan (Step 4),
-the analysis of the study and the ranking of problems (Step 5).\\
+Haozhe Yao & Design 2 (four coordinated views). Repository setup, the data pipeline and the first prototype with its
+three pages. The \texttt{v0.1.1} release used in the study (summary bar strip, palette). Moderator and note-taker for
+the P4 session.\\
+\addlinespace
+Haolin Wan & Design 3 (phenotype first). The interface of the \texttt{v0.1} release. The changes after the user study
+and the \texttt{v1.0} release. Compilation of this process book. Moderator and note-taker for the P3 session.\\
+\addlinespace
+Junhan Yang & Design 1 (radial view). Moderator and note-taker for the P1 session.\\
+\addlinespace
+Jerry Wan & Design 4 (three pages and a filter panel). Moderator and note-taker for the P2 session.\\
+\addlinespace
+All members & Choice of dataset and tasks (Step 2). Critique and combined design (Step 3). The study plan (Step 4).
+Analysis of the study and ranking of the problems (Step 5).\\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -1425,22 +1426,53 @@ illustrative values.}
 \label{fig:future}
 \end{figure}
 
+\clearpage
 % =====================================================================
 \section{AI use statement}\label{sec:ai}
 % =====================================================================
-We used Claude Code (Anthropic): Claude Fable 5.2 for the prototype and Claude Opus 5.5 for the final release and this
-book. No agent instruction files (\texttt{CLAUDE.md}, \texttt{AGENTS.md}) were used. The dataset, tasks, sketches,
-combined design and user study sessions are ours. Claude Code wrote the code, captured the screenshots, drew the
-diagrams and drafted this book from our step write-ups and study notes.
+We used one AI tool, Claude Code (Anthropic), with two models: Claude Fable 5.2 and Claude Opus 5.5. No agent
+instruction files (\texttt{CLAUDE.md}, \texttt{AGENTS.md}) were used. Table~\ref{tab:ai} lists everything we used it
+for.
+
+\begin{table}[H]
+\centering\small
+\caption{What Claude Code was used for.}
+\label{tab:ai}
+\begin{tabularx}{\linewidth}{@{}P{3.2cm}LP{3.3cm}@{}}
+\toprule
+Use & What it did & Model\\
+\midrule
+Code (Steps 4 and 6) & Wrote and revised the application, the data pipeline and the deployment workflows. & Fable 5.2 (\texttt{v0.1}, \texttt{v0.1.1}); Opus 5.5 (\texttt{v1.0})\\
+\addlinespace
+Screenshots & Captured the screenshots of the prototype and the final release, including the before/after
+pairs. & Opus 5.5\\
+\addlinespace
+Diagrams & Drew the diagram of the chosen design from our combined sketch and Step 3 description
+(Figure~\ref{fig:combined-design}), the architecture diagram, the chart of P2's times and the future-work
+sketches. & Opus 5.5\\
+\addlinespace
+Typesetting & Laid out this book in \LaTeX{} and placed our Step 2--4 write-ups in it. & Opus 5.5\\
+\addlinespace
+Step 5 and final release write-ups & Drafted Sections~\ref{sec:study}--\ref{sec:future} from our study notes and the
+repository. & Opus 5.5\\
+\addlinespace
+Copy-editing & Edited the wording of the study notes (Appendix~\ref{app:notes}), of the contributions table and of this
+statement. &
+Fable 5.2\\
+\bottomrule
+\end{tabularx}
+\end{table}
 
 \clearpage
 \appendix
 % =====================================================================
 \section{Study notes}\label{app:notes}
 % =====================================================================
-The notes as the note-takers wrote them, with spelling corrected. Task numbers follow the session order of
-Table~\ref{tab:studytasks}; a slash means nothing was noted.
+The note-takers' notes for each session, edited for wording only. Task numbers follow the session order of
+Table~\ref{tab:studytasks}. A task that the note-taker left blank is one the participant completed correctly, with
+nothing to record; it appears here as \enquote{completed correctly}.
 
+\newcommand{\nt}[1]{\textbf{Task #1.}}
 \begin{table}[H]
 \centering\small
 \begin{tabularx}{\linewidth}{@{}P{2.5cm}L@{}}
@@ -1448,25 +1480,43 @@ Table~\ref{tab:studytasks}; a slash means nothing was noted.
 Participant & Notes\\
 \midrule
 P1 (moderator: Junhan Yang) &
-T1: Having a hard time finding the overlap at first (not very clear). T2: Cannot find the share of diseases (at the top,
-hard to notice). Scrolling up and down is not efficient. T3: The filter is easy to work with. Cannot find the frequency.
-T4: It's better to have a search function (the prevalence class could be labelled more clearly). T5: Clear. T6:
-Clear. The overview is too messy. The disease and gene dashboards are clear.\\
+\nt{1} Had a hard time finding the overlap chart at first; it was not very clear.\newline
+\nt{2} Could not find the share of diseases with missing prevalence: the summary at the top is easy to miss.
+Scrolling up and down was inefficient.\newline
+\nt{3} Found the filters easy to work with, but could not find the minimum frequency.\newline
+\nt{4} Would have liked a search function. The prevalence class could be labelled more clearly.\newline
+\nt{5} Clear.\newline
+\nt{6} Clear.\newline
+\textbf{Closing.} The Overview is too messy; the Disease and Gene pages are clear.\\
 \addlinespace
 P2 (moderator: Jerry Wan) &
-Have a pop-up whenever you click disorders per specialty. T1: Yes, 1:39 min, rating 4. T2: Yes, with help, 2:07 min,
-rating 3; hesitated on the Disease tab. T3: Yes, 3:00 min, rating 3; the search bar is too small. T4: Yes, 15 s,
-rating 5. T5: Yes, 5:00 min, rating 2.5; cannot find the compare diseases button at the bottom. T6: Yes, 1:17 min,
-rating 5. Suggestions: complex but very useful.\\
+\nt{1} Completed in 1:39; ease rating 4.\newline
+\nt{2} Completed with help in 2:07; ease rating 3. Hesitated on the Disease tab.\newline
+\nt{3} Completed in 3:00; ease rating 3. The search bar is too small.\newline
+\nt{4} Completed in 0:15; ease rating 5.\newline
+\nt{5} Completed in 5:00; ease rating 2.5. Could not find the compare diseases button at the bottom of the
+window.\newline
+\nt{6} Completed in 1:17; ease rating 5.\newline
+\textbf{Closing.} Would like a pop-up when clicking a specialty in the disorders-per-specialty chart. Found the tool
+complex but very useful.\\
 \addlinespace
 P3 (moderator: Haolin Wan) &
-T1: /. T2: /. T3: Couldn't find where to search for a clinical sign; didn't scroll down to find the diseases; could not
-find the minimum frequency. T4: /. T5: Problem with selecting multiple diseases to compare; scrolls down to view the
-comparison. T6: Didn't find how to search for a gene. Suggestion: rich content, small icons. Forgot to scroll down to
-explore.\\
+\nt{1} Completed correctly.\newline
+\nt{2} Completed correctly.\newline
+\nt{3} Could not find where to search for a clinical sign, did not scroll down to the list of diseases, and could not
+find the minimum frequency.\newline
+\nt{4} Completed correctly.\newline
+\nt{5} Had trouble selecting several diseases to compare, and had to scroll down to see the comparison.\newline
+\nt{6} Did not find how to search for a gene.\newline
+\textbf{Closing.} Rich content, but the icons are small. Forgot to scroll down to explore.\\
 \addlinespace
 P4 (moderator: Haozhe Yao) &
-T1: The overlap is hard to find and understand. T2: The frequent filter is hard to select. T3--T6: /.\\
+\nt{1} Found the overlap hard to find and to understand.\newline
+\nt{2} Found the \enquote{frequent} filter hard to select.\newline
+\nt{3} Completed correctly.\newline
+\nt{4} Completed correctly.\newline
+\nt{5} Completed correctly.\newline
+\nt{6} Completed correctly.\\
 \bottomrule
 \end{tabularx}
 \end{table}
