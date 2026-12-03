@@ -10,7 +10,6 @@ BMI 706 visualization project, Group 7: Haozhe Yao, Haolin Wan, Junhan Yang, Jer
 | | |
 | --- | --- |
 | Live app | https://hyao8.github.io/706_prototype/ (serves the final release, `v1.0`) |
-| Process book | [`docs/processbook/processbook.pdf`](docs/processbook/processbook.pdf) (LaTeX source next to it) |
 | Data | Orphadata Science, July 2026 release, full dataset, CC BY 4.0 |
 
 ## Releases
@@ -22,8 +21,8 @@ BMI 706 visualization project, Group 7: Haozhe Yao, Haolin Wan, Junhan Yang, Jer
 | [`v1.0`](https://github.com/hyao8/706_prototype/releases/tag/v1.0) | Final version, revised after the user study (December 2026) |
 
 Each release has the built site attached as a zip, which any static file server can serve. Release notes are in
-[`docs/releases/`](docs/releases/). Commits on `main` after `v1.0` change only the documentation (process book,
-README); the application code on `main` is the same as in `v1.0`.
+[`docs/releases/`](docs/releases/). Commits on `main` after `v1.0` change only the documentation; the
+application code on `main` is the same as in `v1.0`.
 
 ## What it does
 
@@ -170,8 +169,7 @@ Run time (in the browser, no server)
 ## Changes after the user study
 
 Four participants (P1–P4) did six tasks on `v0.1.1` in think-aloud sessions. Problems were ranked by the number of
-participants who hit them times their severity; the full study, the findings per task and before/after screenshots
-are in the process book.
+participants who hit them times their severity.
 
 | Problem (participants) | Change in `v1.0` |
 | --- | --- |
@@ -196,7 +194,6 @@ are in the process book.
 
 ```
 .github/workflows/   deploy.yml (GitHub Pages), release.yml (GitHub Release on a v* tag)
-docs/processbook/    process book: processbook.tex, figures/, processbook.pdf (build with latexmk -pdf)
 docs/releases/       release notes per tag
 docs/study_plan.md   study plan with the six tasks and their expected answers
 public/data/         orphadata.json, the processed data the app loads
